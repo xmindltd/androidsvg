@@ -6,7 +6,7 @@
 apply plugin: 'maven-publish'
 
 
-def  versionName = '1.6'
+def  versionName = '1.6.1'
 
 def  libraryName = 'AndroidSVG'
 def  libraryDescription = 'SVG rendering library for Android.'
