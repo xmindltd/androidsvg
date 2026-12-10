@@ -7,6 +7,7 @@ import org.junit.runner.RunWith;
 import android.support.test.runner.AndroidJUnit4;
 import static org.junit.Assert.*;
 
+/** Native Canvas regressions; run connectedDebugAndroidTest with this class filter. */
 @RunWith(AndroidJUnit4.class)
 public class ZeroWidthStrokeTest {
     private Bitmap render(String content) throws SVGParseException {
@@ -35,7 +36,16 @@ public class ZeroWidthStrokeTest {
     @Test public void childCanOverrideInheritedZeroWidth() throws Exception {
         assertTrue(painted(render("<g fill='none' stroke='red' stroke-width='0'><rect x='5' y='5' width='30' height='30' stroke-width='2'/></g>")) > 0);
     }
+    @Test public void inheritedZeroWidthDoesNotPaint() throws Exception {
+        assertEquals(0, painted(render("<g fill='none' stroke='red' stroke-width='0'><rect x='5' y='5' width='30' height='30'/></g>")));
+    }
     @Test public void zeroWidthTextDoesNotPaint() throws Exception {
         assertEquals(0, painted(render("<text x='2' y='25' fill='none' stroke='red' stroke-width='0'>Hi</text>")));
+    }
+    @Test public void zeroWidthTextOnPathDoesNotPaintButPositiveWidthDoes() throws Exception {
+        String content = "<defs><path id='line' d='M1 25H39'/></defs>"
+            + "<text fill='none' stroke='red' stroke-width='%s'><textPath xmlns:xlink='http://www.w3.org/1999/xlink' xlink:href='#line'>Hi</textPath></text>";
+        assertTrue(painted(render(String.format(java.util.Locale.ROOT, content, "1"))) > 0);
+        assertEquals(0, painted(render(String.format(java.util.Locale.ROOT, content, "0"))));
     }
 }
