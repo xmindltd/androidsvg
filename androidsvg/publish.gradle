@@ -6,7 +6,7 @@
 apply plugin: 'maven-publish'
 
 
-def  versionName = '1.6.2'
+def  versionName = '1.6.3-xmind.1'
 
 def  libraryName = 'AndroidSVG'
 def  libraryDescription = 'SVG rendering library for Android.'
@@ -31,6 +31,18 @@ publishing {
             def releasesRepoUrl = layout.buildDirectory.dir('repos/releases')
             def snapshotsRepoUrl = layout.buildDirectory.dir('repos/snapshots')
             url = versionName.endsWith('SNAPSHOT') ? snapshotsRepoUrl : releasesRepoUrl
+        }
+        // Publish to XMind's private AWS CodeArtifact (`supermind/main`).
+        // Token comes from `-PcodeartifactToken=...` (writer role) or `CODEARTIFACT_AUTH_TOKEN`.
+        maven {
+            name = 'CodeArtifact'
+            url = uri('https://supermind-688567292074.d.codeartifact.ap-northeast-1.amazonaws.com/maven/main/')
+            credentials {
+                username = 'aws'
+                password = providers.gradleProperty('codeartifactToken').orNull
+                    ?: System.getenv('CODEARTIFACT_AUTH_TOKEN')
+                    ?: ''
+            }
         }
     }
 
