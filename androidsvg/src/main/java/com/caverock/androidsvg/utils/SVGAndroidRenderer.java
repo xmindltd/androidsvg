@@ -582,6 +582,10 @@ public class SVGAndroidRenderer
 
    private void  doStroke(Path path)
    {
+      // SVG zero-width strokes are invisible; Android Paint treats zero as a hairline.
+      if (state.strokePaint.getStrokeWidth() <= 0f)
+         return;
+
       // TODO handle degenerate subpaths properly
 
       if (state.style.vectorEffect == VectorEffect.NonScalingStroke)
@@ -1681,7 +1685,7 @@ public class SVGAndroidRenderer
             float letterspacingAdj = SUPPORTS_PAINT_LETTER_SPACING ? state.style.letterSpacing.floatValue(SVGAndroidRenderer.this) / 2 : 0;
             if (state.hasFill)
                canvas.drawText(text, x - letterspacingAdj, y, state.fillPaint);
-            if (state.hasStroke)
+            if (state.hasStroke && state.strokePaint.getStrokeWidth() > 0f)
                canvas.drawText(text, x - letterspacingAdj, y, state.strokePaint);
          }
 
@@ -1914,7 +1918,7 @@ public class SVGAndroidRenderer
             float letterspacingAdj = SUPPORTS_PAINT_LETTER_SPACING ? state.style.letterSpacing.floatValue(SVGAndroidRenderer.this) / 2 : 0;
             if (state.hasFill)
                canvas.drawTextOnPath(text, path, x - letterspacingAdj, y, state.fillPaint);
-            if (state.hasStroke)
+            if (state.hasStroke && state.strokePaint.getStrokeWidth() > 0f)
                canvas.drawTextOnPath(text, path, x - letterspacingAdj, y, state.strokePaint);
          }
 
