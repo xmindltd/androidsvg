@@ -5,6 +5,13 @@ android {
     compileSdk 34
 
     defaultConfig {
+        // Must stay set. Without it AGP writes minSdkVersion="1" into the AAR
+        // manifest, and since AGP strips targetSdkVersion from library manifests
+        // entirely, consumers fall back to targetSdk == minSdk == 1. That trips the
+        // manifest merger's implied-permission rules (targetSdk < 4 -> READ_PHONE_STATE;
+        // targetSdk < 16 + app requests WRITE_EXTERNAL_STORAGE -> READ_EXTERNAL_STORAGE),
+        // silently adding uncapped storage/phone permissions to every consuming app.
+        minSdk 21
 
         testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
     }
