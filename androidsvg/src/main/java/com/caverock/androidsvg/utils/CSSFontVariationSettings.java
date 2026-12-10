@@ -1,7 +1,9 @@
 package com.caverock.androidsvg.utils;
 
 import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 
 public class CSSFontVariationSettings
@@ -70,7 +72,8 @@ public class CSSFontVariationSettings
          sb.append("'");
          sb.append(entry.getKey());
          sb.append("' ");
-         DecimalFormat format = new DecimalFormat("#.##");
+         // Android's font-variation syntax always uses ASCII digits and a decimal point.
+         DecimalFormat format = new DecimalFormat("#.##", DecimalFormatSymbols.getInstance(Locale.ROOT));
          sb.append(format.format(entry.getValue()));
       }
       return sb.toString();
